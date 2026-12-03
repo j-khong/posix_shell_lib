@@ -49,7 +49,13 @@ _out=$(sh -c ". \"$SRC\"
 nope
 EOI
 ")
-assert_eq    "print_header gets the string literally" "\$(touch $_marker)exiting..." "$_out"
+assert_eq    "print_header gets the string literally" "\$(touch $_marker)" "$_out"
 assert_false "confirm string is not executed" test -e "$_marker"
+
+# --- "exiting..." goes to stderr, not stdout
+_out=$(sh -c ". \"$SRC\"; $function_name yes </dev/null" 2>/dev/null)
+assert_eq    "exiting message not on stdout" "0" "$(printf '%s\n' "$_out" | grep -c exiting)"
+_err=$(sh -c ". \"$SRC\"; $function_name yes </dev/null" 2>&1 >/dev/null)
+assert_eq    "exiting message on stderr" "exiting..." "$_err"
 
 assert_summary

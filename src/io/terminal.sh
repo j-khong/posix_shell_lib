@@ -48,6 +48,10 @@ print_in_orange() {
 # Arguments:
 #   $1 - String the user must type
 #   $2 - (optional) Name of a function used to print the prompt header
+#
+# Returns:
+#   0 if the user typed the string, otherwise exits the script with code 1
+#   (inside $(...), a pipe or ( ... ) only that subshell exits)
 ask_confirmation() {
     __confirm_string=$1
     __print_header=$2
@@ -62,7 +66,7 @@ ask_confirmation() {
 
     read -r __response
     if [ "$__confirm_string" != "$__response" ]; then
-        echo exiting...
+        echo exiting... >&2
         exit 1
     fi
 }

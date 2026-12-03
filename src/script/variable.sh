@@ -13,7 +13,12 @@ __is_var_name() {
 #
 # Arguments:
 #   $1 - Space separated list of variable names
-#   $2 - (optional) Name of a function called with the variable name to log the error
+#   $2 - (optional) Name of a function called with the variable name to log the error;
+#        a default message is printed on stderr if absent or not a command
+#
+# Returns:
+#   0 if all variables are set, otherwise exits the script with code 1
+#   (inside $(...), a pipe or ( ... ) only that subshell exits)
 check_mandatory_variables() {
     __variables="$1"
     __print_error=$2
@@ -28,7 +33,7 @@ check_mandatory_variables() {
             if command -v "$__print_error" >/dev/null 2>&1; then
                 "$__print_error" "$__var"
             else
-                echo "Error: variable '$__var' is empty or not set."
+                echo "Error: variable '$__var' is empty or not set." >&2
             fi
             IFS=$__old_ifs
             exit 1

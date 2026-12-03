@@ -64,4 +64,12 @@ $function_name "$_f" collect
 assert_eq "special characters kept literally" "|it's \"q\" \$(touch $_marker) \\n \`touch $_marker\`" "$_got_lines"
 assert_false "line content is not executed" test -e "$_marker"
 
+# --- missing callback: returns 1 (does not exit), error on stderr only
+# (run in a child shell: an exit would otherwise stop this test file)
+SRC="$WORKSPACE_DIR/$sub_path"
+_out=$(sh -c ". \"$SRC\"; $function_name '$_tmpdir/data.txt' no_such_callback; echo \"rc=\$?\"" 2>/dev/null)
+assert_eq    "missing callback: returns 1, script keeps running, nothing else on stdout" "rc=1" "$_out"
+_err=$(sh -c ". \"$SRC\"; $function_name '$_tmpdir/data.txt' no_such_callback" 2>&1 >/dev/null)
+assert_eq    "missing callback: error on stderr" "Error: the provided callback function [no_such_callback] is missing" "$_err"
+
 assert_summary

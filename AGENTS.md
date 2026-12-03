@@ -41,7 +41,8 @@ It is the reference for shell scripting: agents writing scripts elsewhere should
   ###############################################################################
   ```
 - Functions starting with `__` are private and excluded from the index.
-- Error reporting: optional last argument = NAME of a logger function, with a default message otherwise.
+- Error reporting: optional last argument = NAME of a logger function, with a default message otherwise. Error messages go to stderr.
+- Exit vs return: "assert" functions (`check_mandatory_*`, `ask_confirmation`) stop the script with `exit 1` on purpose, so a mandatory check cannot be ignored; their header says so in `Returns:`. Every other function returns a non-zero code and never calls `exit`.
 - Build caveat: `build.sh` rewrites function names by text substitution, so a function name must not be a substring of another identifier used in the sources (comments included).
 - Every new function needs a test in `tests/`.
 

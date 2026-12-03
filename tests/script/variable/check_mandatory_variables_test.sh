@@ -69,4 +69,10 @@ _out=$(sh -c ". \"$SRC\"
        $function_name 'x\$(echo' my_err")
 assert_eq "print_error gets the name literally" 'x$(echo' "$_out"
 
+# --- default message goes to stderr, not stdout
+_out=$(sh -c ". \"$SRC\"; EMPTY=''; $function_name EMPTY" 2>/dev/null)
+assert_empty "default message: nothing on stdout" "$_out"
+_err=$(sh -c ". \"$SRC\"; EMPTY=''; $function_name EMPTY" 2>&1 >/dev/null)
+assert_eq    "default message on stderr" "Error: variable 'EMPTY' is empty or not set." "$_err"
+
 assert_summary

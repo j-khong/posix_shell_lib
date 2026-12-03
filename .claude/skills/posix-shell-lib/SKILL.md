@@ -42,11 +42,11 @@ file=$(posixshell_io_filesystem__find_unique_file "$source_dir" "$pattern") || e
   (e.g. `set_json_value` of `io/files/json.sh` => `posixshell_io_files_json__set_json_value`).
   Always call the prefixed name; the index lists both. A short alias can be defined in the script if it is used a lot:
   `ok() { posixshell_io_terminal__print_in_yellow "$@"; }`.
-- Many functions report errors with `exit 1` (`check_mandatory_*`, `ask_confirmation`), not `return`.
-  Call them from the main script, not from a subshell `$(...)` if you need the script to stop.
+- Only the "assert" functions (`check_mandatory_*`, `ask_confirmation`) stop the script with `exit 1`; every other function returns a non-zero code.
+  Call the assert functions from the main script, not from a subshell `$(...)`, a pipe or `( ... )`, if you need the script to stop.
+- Error messages are printed on stderr.
 - Functions that take an error logger take the NAME of a function (called with the faulty value as argument).
 - Write scripts in POSIX sh (`#!/bin/sh`): no arrays, no `[[ ]]`, no `local`, no `${var//x/y}`.
-  Known exceptions in the lib itself: `ask_confirmation` uses `[[ ]]`, `print_in_color` uses `local` (work in bash/dash/busybox in practice).
 - Missing helper? Propose adding it to the lib (see AGENTS.md of the repo) instead of duplicating it in several scripts.
 
 ## Keeping the index up to date

@@ -9,7 +9,7 @@
 #   $1 - The version string to validate
 #   $2 - (optional) The name of a function used to log the error.
 #        If provided and it is a command, it is called with the version
-#        as argument; otherwise the default error message is printed.
+#        as argument; otherwise the default error message is printed on stderr.
 #
 # Returns:
 #   On success:
@@ -34,7 +34,7 @@ is_valid() {
         if command -v "$__print_error" >/dev/null 2>&1; then
             "$__print_error" "$__version"
         else
-            echo "❌ version '$__version' is not a semver format (ex: 1.2.3)"
+            echo "❌ version '$__version' is not a semver format (ex: 1.2.3)" >&2
         fi
         return 1
     fi

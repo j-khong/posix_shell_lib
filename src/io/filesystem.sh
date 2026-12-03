@@ -72,7 +72,11 @@ find_unique_file() {
 # Arguments:
 #   $1 - Path of the file to check
 #   $2 - (optional) Name of a function called with the path to log the error;
-#        a default message is printed if absent or not a command
+#        a default message is printed on stderr if absent or not a command
+#
+# Returns:
+#   0 if the file exists, otherwise exits the script with code 1
+#   (inside $(...), a pipe or ( ... ) only that subshell exits)
 check_mandatory_file() {
     __file_name=$1
     __print_error=$2
@@ -82,7 +86,7 @@ check_mandatory_file() {
         # if [ -n "$__print_error" ]; then
             "$__print_error" "$__file_name"
         else
-            echo "Error: file '$__file_name' not found."
+            echo "Error: file '$__file_name' not found." >&2
         fi
         exit 1
     fi
@@ -94,7 +98,11 @@ check_mandatory_file() {
 # Arguments:
 #   $1 - Path of the folder to check
 #   $2 - (optional) Name of a function called with the path to log the error;
-#        a default message is printed if absent or not a command
+#        a default message is printed on stderr if absent or not a command
+#
+# Returns:
+#   0 if the folder exists, otherwise exits the script with code 1
+#   (inside $(...), a pipe or ( ... ) only that subshell exits)
 check_mandatory_folder() {
     __folder_name=$1
     __print_error=$2
@@ -104,7 +112,7 @@ check_mandatory_folder() {
         # if [ -n "$__print_error" ]; then
             "$__print_error" "$__folder_name"
         else
-            echo "Error: folder '$__folder_name' not found."
+            echo "Error: folder '$__folder_name' not found." >&2
         fi
         exit 1
     fi
@@ -133,14 +141,14 @@ get_file_line_count() {
 #   $2 - Name of the callback, called as: callback <total_lines> <index> <line>
 #
 # Returns:
-#   Exits if the callback is not a command
+#   0, or 1 (error on stderr) if the callback is not a command
 read_file() {
     __file_path=$1
     __callback=$2
     
     if ! command -v "$__callback" >/dev/null 2>&1; then
-        echo "Error: the provided callback function [$__callback] is missing"
-        exit
+        echo "Error: the provided callback function [$__callback] is missing" >&2
+        return 1
     fi
 
     if [ -f "$__file_path" ]; then

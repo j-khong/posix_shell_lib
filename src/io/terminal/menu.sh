@@ -29,6 +29,9 @@
 #   $2 - Name of the callback, called with the selected key
 #   $3 - (optional) Name of the callback called on exit
 #
+# Returns:
+#   1 (error on stderr) if the callback is missing or a temp file cannot be created
+#
 display() {
     __list_to_display="$1"
     __callback="$2"
@@ -36,13 +39,13 @@ display() {
     
     # Check if callback function exists
     if ! command -v "$__callback" >/dev/null 2>&1; then
-        echo "Error: the provided callback function [$__callback] is missing"
-        exit 1
+        echo "Error: the provided callback function [$__callback] is missing" >&2
+        return 1
     fi
     
     # Create temporary files for parsing
     temp_items=$(mktemp) && temp_display=$(mktemp) && raw_input=$(mktemp) \
-        || { echo "Error: failed to create temp file"; exit 1; }
+        || { echo "Error: failed to create temp file" >&2; return 1; }
 
     # Ensure temp files are removed on exit or interruption
     trap 'rm -f "$temp_items" "$temp_display" "$raw_input"' EXIT INT TERM HUP

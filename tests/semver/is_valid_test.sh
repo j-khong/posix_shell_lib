@@ -49,4 +49,8 @@ _marker="$(mktemp -u)"
 assert_eq    "print_error gets the version literally" "custom: \$(touch $_marker)" "$($function_name "\$(touch $_marker)" my_err)"
 assert_false "version is not executed" test -e "$_marker"
 
+# --- default message goes to stderr, not stdout
+assert_empty "default message: nothing on stdout" "$($function_name "bad" 2>/dev/null)"
+assert_eq    "default message on stderr" "❌ version 'bad' is not a semver format (ex: 1.2.3)" "$($function_name "bad" 2>&1 >/dev/null)"
+
 assert_summary

@@ -53,4 +53,10 @@ _out=$(sh -c ". \"$SRC\"
 assert_eq    "print_error gets the path literally" "$_tmpdir/\$(touch $_marker)" "$_out"
 assert_false "path is not executed" test -e "$_marker"
 
+# --- default message goes to stderr, not stdout
+_out=$(sh -c ". \"$SRC\"; $function_name '$_tmpdir/nope'" 2>/dev/null)
+assert_empty "default message: nothing on stdout" "$_out"
+_err=$(sh -c ". \"$SRC\"; $function_name '$_tmpdir/nope'" 2>&1 >/dev/null)
+assert_eq    "default message on stderr" "Error: file '$_tmpdir/nope' not found." "$_err"
+
 assert_summary
