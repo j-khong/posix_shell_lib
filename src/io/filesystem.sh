@@ -80,7 +80,7 @@ check_mandatory_file() {
     if [ ! -f "$__file_name" ]; then
         if command -v "$__print_error" >/dev/null 2>&1; then
         # if [ -n "$__print_error" ]; then
-            eval "$__print_error \"$__file_name\""
+            "$__print_error" "$__file_name"
         else
             echo "Error: file '$__file_name' not found."
         fi
@@ -102,7 +102,7 @@ check_mandatory_folder() {
     if [ ! -d "$__folder_name" ]; then
         if command -v "$__print_error" >/dev/null 2>&1; then
         # if [ -n "$__print_error" ]; then
-            eval "$__print_error \"$__folder_name\""
+            "$__print_error" "$__folder_name"
         else
             echo "Error: folder '$__folder_name' not found."
         fi
@@ -147,7 +147,7 @@ read_file() {
         __total=$(get_file_line_count "$__file_path")
         __index=0
         while IFS= read -r __line; do
-            eval "$__callback \"$__total\" \"$__index\" \"$__line\""
+            "$__callback" "$__total" "$__index" "$__line"
             __index=$((__index+1))
         done < "$__file_path"
     fi

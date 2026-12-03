@@ -53,7 +53,7 @@ ask_confirmation() {
     __print_header=$2
 
     if command -v "$__print_header" >/dev/null 2>&1; then
-        eval "$__print_header \"$__confirm_string\""
+        "$__print_header" "$__confirm_string"
     else
         echo "***************************************************************"
         echo "* enter $__confirm_string to continue or any other key to exit"

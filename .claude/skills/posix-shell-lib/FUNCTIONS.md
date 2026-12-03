@@ -42,7 +42,7 @@ Read the comment block above the function in `src/<file>` for arguments, return 
 
 ## script/variable.sh
 
-- `posixshell_script_variable__check_mandatory_variables` (`check_mandatory_variables`) - Exit with code 1 if one of the listed variables is empty or unset.
+- `posixshell_script_variable__check_mandatory_variables` (`check_mandatory_variables`) - Exit with code 1 if one of the listed variables is empty or unset (an invalid variable name is treated as unset).
 - `posixshell_script_variable__get_input_variables` (`get_input_variables`) - Initialize variables from the positional arguments of a script.
 - `posixshell_script_variable__is_number` (`is_number`) - Return 0 if the argument is a non-negative integer, 1 otherwise.
 - `posixshell_script_variable__set_optional_positive_value` (`set_optional_positive_value`) - Set a variable to a value only if that value is an integer greater than 0.

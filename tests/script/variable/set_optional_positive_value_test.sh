@@ -57,4 +57,9 @@ target="old"
 $function_name target "3.14"
 assert_eq "float does not update variable" "old" "$target"
 
+# --- invalid variable name: returns 1, never evaluated
+_marker="$(mktemp -u)"
+assert_exitn "invalid variable name returns 1" 1 $function_name "x;:>$_marker;y" "5"
+assert_false "invalid variable name is not executed" test -e "$_marker"
+
 assert_summary

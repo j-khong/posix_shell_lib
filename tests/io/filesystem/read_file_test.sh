@@ -55,4 +55,13 @@ _called=0
 $function_name "$_tmpdir/no_such.txt" noop_cb
 assert_eq "missing file: callback not called" "0" "$_called"
 
+# --- special characters: passed literally, never evaluated
+_f="$_tmpdir/special.txt"
+_marker="$_tmpdir/injected"
+printf '%s\n' "it's \"q\" \$(touch $_marker) \\n \`touch $_marker\`" > "$_f"
+_got_lines=""
+$function_name "$_f" collect
+assert_eq "special characters kept literally" "|it's \"q\" \$(touch $_marker) \\n \`touch $_marker\`" "$_got_lines"
+assert_false "line content is not executed" test -e "$_marker"
+
 assert_summary

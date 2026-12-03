@@ -45,4 +45,8 @@ my_err() { printf 'custom: %s' "$1"; }
 assert_eq    "custom print_error is called on failure" "custom: bad" "$($function_name "bad" my_err)"
 assert_exit1 "non-command print_error falls back to default" $function_name "bad" not_a_command
 
+_marker="$(mktemp -u)"
+assert_eq    "print_error gets the version literally" "custom: \$(touch $_marker)" "$($function_name "\$(touch $_marker)" my_err)"
+assert_false "version is not executed" test -e "$_marker"
+
 assert_summary

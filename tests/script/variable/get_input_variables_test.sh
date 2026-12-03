@@ -38,4 +38,15 @@ assert_empty "missing arg is empty"  "$q"
 $function_name "msg" "hello world"
 assert_eq "value with spaces" "hello world" "$msg"
 
+# --- value with shell syntax: assigned literally
+$function_name "v" '$(echo PWNED) `echo x` "q"'
+assert_eq "value assigned literally" '$(echo PWNED) `echo x` "q"' "$v"
+
+# --- invalid variable name: returns 1, nothing assigned, never evaluated
+_marker="$(mktemp -u)"
+ok="old"
+assert_exitn "invalid variable name returns 1" 1 $function_name "ok a;:>$_marker;b" "new"
+assert_eq    "nothing assigned on invalid name" "old" "$ok"
+assert_false "invalid variable name is not executed" test -e "$_marker"
+
 assert_summary

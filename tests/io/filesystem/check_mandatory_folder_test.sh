@@ -42,4 +42,12 @@ assert_exitn "custom print_error on missing folder exits 1" \
 assert_exitn "non-command print_error still exits 1" \
     1  sh -c ". \"$SRC\"; $function_name \"$_tmpdir/no_such\" not_a_cmd"
 
+# --- custom print_error receives the path literally, never evaluated
+_marker="$_tmpdir/injected"
+_out=$(sh -c ". \"$SRC\"
+       my_err() { printf '%s' \"\$1\"; }
+       $function_name '$_tmpdir/\$(touch $_marker)' my_err")
+assert_eq    "print_error gets the path literally" "$_tmpdir/\$(touch $_marker)" "$_out"
+assert_false "path is not executed" test -e "$_marker"
+
 assert_summary

@@ -57,4 +57,16 @@ assert_exit0 "IFS=, with space-separated var list (all set)" \
 assert_exit1 "IFS=, with space-separated var list (one missing)" \
     sh -c "IFS=,; . \"$SRC\"; VAR1=hello VAR2=; $function_name \"VAR1 VAR2\""
 
+# --- invalid variable name: treated as unset, never evaluated
+_marker="$(mktemp -u)"
+assert_exit1 "invalid variable name exits 1" \
+    sh -c ". \"$SRC\"; $function_name 'a;:>$_marker'"
+assert_false "invalid variable name is not executed" test -e "$_marker"
+
+# --- custom print_error receives the name literally
+_out=$(sh -c ". \"$SRC\"
+       my_err() { printf '%s' \"\$1\"; }
+       $function_name 'x\$(echo' my_err")
+assert_eq "print_error gets the name literally" 'x$(echo' "$_out"
+
 assert_summary

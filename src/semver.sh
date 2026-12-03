@@ -32,7 +32,7 @@ is_valid() {
 
     if ! echo "$__version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
         if command -v "$__print_error" >/dev/null 2>&1; then
-            eval "$__print_error \"$__version\""
+            "$__print_error" "$__version"
         else
             echo "❌ version '$__version' is not a semver format (ex: 1.2.3)"
         fi

@@ -90,13 +90,13 @@ display() {
     
     if [ "$selected_item" = "$do_nothing" ]; then
         if command -v "$__on_exit_callback" >/dev/null 2>&1; then
-            eval "$__on_exit_callback"
+            "$__on_exit_callback"
             return
         fi
         return
     fi
 
-    eval "$__callback \"$selected_key\""
+    "$__callback" "$selected_key"
 }
 
 # Menu selection function
