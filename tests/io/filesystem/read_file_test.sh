@@ -72,4 +72,12 @@ assert_eq    "missing callback: returns 1, script keeps running, nothing else on
 _err=$(sh -c ". \"$SRC\"; $function_name '$_tmpdir/data.txt' no_such_callback" 2>&1 >/dev/null)
 assert_eq    "missing callback: error on stderr" "Error: the provided callback function [no_such_callback] is missing" "$_err"
 
+# --- last line without trailing newline is read, total is consistent
+_f="$_tmpdir/nonl.txt"
+printf "alpha\nbeta" > "$_f"
+_got_lines=""; _got_total=""
+$function_name "$_f" collect
+assert_eq "last line without newline read" "|alpha|beta" "$_got_lines"
+assert_eq "total includes the last line"   "2"           "$_got_total"
+
 assert_summary

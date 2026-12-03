@@ -50,4 +50,25 @@ assert_exitn "existing key exits 0"   0  $function_name "$_json" "username"
 assert_exitn "missing key exits 2"    2  $function_name "$_json" "nonexistent"
 assert_exitn "missing file exits 1"   1  $function_name "/no/such/file.json" "key"
 
+# --- spacing around the colon
+printf '{"a":"x", "b" : "y"}\n' > "$_tmpdir/spacing.json"
+assert_eq    "no space around colon"   "x" "$($function_name "$_tmpdir/spacing.json" "a")"
+assert_eq    "spaces around colon"     "y" "$($function_name "$_tmpdir/spacing.json" "b")"
+
+# --- key found several times (e.g. nested): error, nothing printed
+printf '{"a": "x", "nested": {"a": "y"}}\n' > "$_tmpdir/dup.json"
+assert_exitn "duplicate key returns 3" 3 $function_name "$_tmpdir/dup.json" "a"
+assert_empty "duplicate key prints nothing" "$($function_name "$_tmpdir/dup.json" "a")"
+
+# --- regex characters in the key are literal
+printf '{"axb": "wrong", "a.b": "right", "c*": "star"}\n' > "$_tmpdir/regex.json"
+assert_eq    "dot in key is literal"   "right" "$($function_name "$_tmpdir/regex.json" "a.b")"
+assert_eq    "star in key is literal"  "star"  "$($function_name "$_tmpdir/regex.json" "c*")"
+assert_exitn "regex key does not match other keys" 2 $function_name "$_tmpdir/regex.json" "a.*"
+
+# --- non-string values are not supported
+printf '{"n": 3, "t": true}\n' > "$_tmpdir/types.json"
+assert_exitn "number value returns 2"  2 $function_name "$_tmpdir/types.json" "n"
+assert_exitn "boolean value returns 2" 2 $function_name "$_tmpdir/types.json" "t"
+
 assert_summary

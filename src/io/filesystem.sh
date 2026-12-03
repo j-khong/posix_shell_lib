@@ -120,6 +120,7 @@ check_mandatory_folder() {
 
 # Description:
 #   Print the number of lines of a file (0 if missing or no argument).
+#   A last line without a trailing newline is counted.
 #
 # Arguments:
 #   $1 - Path of the file
@@ -130,11 +131,17 @@ get_file_line_count() {
     if [ -z "$1" ]; then echo "0"; return 1; fi
     if [ ! -f "$1" ]; then echo "0"; return 1; fi
 
-    cat "$1" | wc -l | tr -d ' '
+    __count=$(wc -l < "$1" | tr -d ' ')
+    # wc -l counts newlines: count a last line that has none
+    if [ -n "$(tail -c 1 "$1")" ]; then
+        __count=$((__count + 1))
+    fi
+    echo "$__count"
 }
 
 # Description:
-#   Read a file line by line and call a callback for each line.
+#   Read a file line by line and call a callback for each line
+#   (a last line without a trailing newline is read too).
 #
 # Arguments:
 #   $1 - Path of the file
@@ -154,7 +161,7 @@ read_file() {
     if [ -f "$__file_path" ]; then
         __total=$(get_file_line_count "$__file_path")
         __index=0
-        while IFS= read -r __line; do
+        while IFS= read -r __line || [ -n "$__line" ]; do
             "$__callback" "$__total" "$__index" "$__line"
             __index=$((__index+1))
         done < "$__file_path"

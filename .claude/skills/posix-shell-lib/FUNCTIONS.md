@@ -9,23 +9,23 @@ Read the comment block above the function in `src/<file>` for arguments, return 
 
 ## io/files/json.sh
 
-- `posixshell_io_files_json__set_json_value` (`set_json_value`) - Updates the value associated with a specified key in a JSON file.
-- `posixshell_io_files_json__extract_json_value` (`extract_json_value`) - This function extracts the value associated with a specified key from a given JSON file. The function is POSIX-compliant and does not require any external dependencies or non-standard utilities.
+- `posixshell_io_files_json__set_json_value` (`set_json_value`) - Updates the string value of a key in a flat JSON file ("key": "value" pairs only, see Notes).
+- `posixshell_io_files_json__extract_json_value` (`extract_json_value`) - Extracts the string value of a key from a flat JSON file ("key": "value" pairs only, see Notes).
 
 ## io/filesystem.sh
 
 - `posixshell_io_filesystem__find_unique_file` (`find_unique_file`) - This function searches a directory for a file matching a regular expression. If exactly one file matches, the function returns its name. If no files or multiple files match, the function returns an error.
 - `posixshell_io_filesystem__check_mandatory_file` (`check_mandatory_file`) - Exit with code 1 if the given path is not a regular file.
 - `posixshell_io_filesystem__check_mandatory_folder` (`check_mandatory_folder`) - Exit with code 1 if the given path is not a directory.
-- `posixshell_io_filesystem__get_file_line_count` (`get_file_line_count`) - Print the number of lines of a file (0 if missing or no argument).
-- `posixshell_io_filesystem__read_file` (`read_file`) - Read a file line by line and call a callback for each line.
+- `posixshell_io_filesystem__get_file_line_count` (`get_file_line_count`) - Print the number of lines of a file (0 if missing or no argument). A last line without a trailing newline is counted.
+- `posixshell_io_filesystem__read_file` (`read_file`) - Read a file line by line and call a callback for each line (a last line without a trailing newline is read too).
 
 ## io/terminal.sh
 
 - `posixshell_io_terminal__print_in_color` (`print_in_color`) - Print a text in the given ANSI color, followed by a newline.
 - `posixshell_io_terminal__print_in_red` (`print_in_red`) - Print a text in red.
 - `posixshell_io_terminal__print_in_yellow` (`print_in_yellow`) - Print a text in yellow.
-- `posixshell_io_terminal__print_in_orange` (`print_in_orange`) - Print a text in orange.
+- `posixshell_io_terminal__print_in_orange` (`print_in_orange`) - Print a text in orange (256-color terminal needed, otherwise the terminal falls back to its closest color or ignores it).
 - `posixshell_io_terminal__ask_confirmation` (`ask_confirmation`) - Ask the user to type a given string to continue; exit with code 1 otherwise.
 
 ## io/terminal/cli.sh
@@ -49,6 +49,6 @@ Read the comment block above the function in `src/<file>` for arguments, return 
 
 ## semver.sh
 
-- `posixshell_semver__is_valid` (`is_valid`) - Check that a string is a valid semantic version (MAJOR.MINOR.PATCH with optional pre-release and build metadata)
-- `posixshell_semver__calculate_next_version` (`calculate_next_version`) - Calculate the next semantic version based on user input
+- `posixshell_semver__is_valid` (`is_valid`) - Check that a string is a valid semantic version (MAJOR.MINOR.PATCH with optional pre-release and build metadata, no leading zero in the numbers)
+- `posixshell_semver__calculate_next_version` (`calculate_next_version`) - Calculate the next semantic version for a patch, minor or major bump (a pre-release is bumped to its release: 1.2.3-rc.1 + patch = 1.2.3).
 

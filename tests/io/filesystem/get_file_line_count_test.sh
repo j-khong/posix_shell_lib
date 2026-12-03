@@ -41,4 +41,10 @@ assert_eq "missing file prints 0" "0" "$($function_name "/no/such/file")"
 # --- empty argument → prints 0
 assert_eq "empty arg prints 0" "0" "$($function_name "")"
 
+# --- last line without trailing newline is counted
+_f="$_tmpdir/nonl.txt"; printf "a\nb" > "$_f"
+assert_eq "last line without newline counted" "2" "$($function_name "$_f")"
+_f="$_tmpdir/single_nonl.txt"; printf "abc" > "$_f"
+assert_eq "single line without newline" "1" "$($function_name "$_f")"
+
 assert_summary

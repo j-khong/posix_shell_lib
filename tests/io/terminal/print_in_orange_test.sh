@@ -20,10 +20,10 @@ function_name="$(echo "$to_concat" | tr ' ' '_')__$function_name"
 printf "$function_name\n"
 
 # --- text wrapped in the color and the reset sequence
-assert_eq "orange escape sequence (0;033)" "$(printf '\033[0;033mhello\033[m')" "$($function_name "hello")"
+assert_eq "orange (256 colors, 208)" "$(printf '\033[38;5;208mhello\033[m')" "$($function_name "hello")"
 
 # --- text printed literally (no format or escape interpretation)
-assert_eq "special characters kept literally" "$(printf '\033[0;033m%s\033[m' '50% \n $x')" "$($function_name '50% \n $x')"
+assert_eq "special characters kept literally" "$(printf '\033[38;5;208m%s\033[m' '50% \n $x')" "$($function_name '50% \n $x')"
 
 # --- output ends with a newline
 assert_eq "trailing newline" "$(printf '\033[m\n' | od -An -c)" "$($function_name "" | tail -c 4 | od -An -c)"

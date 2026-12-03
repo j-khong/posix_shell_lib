@@ -34,12 +34,13 @@ print_in_yellow() {
 }
 
 # Description:
-#   Print a text in orange.
+#   Print a text in orange (256-color terminal needed, otherwise the
+#   terminal falls back to its closest color or ignores it).
 #
 # Arguments:
 #   $1 - Text to print
 print_in_orange() {
-    print_in_color "\\033[0;033m" "$1"
+    print_in_color "\\033[38;5;208m" "$1"
 }
 
 # Description:

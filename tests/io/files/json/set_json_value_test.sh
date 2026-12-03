@@ -70,4 +70,36 @@ assert_false "backup file removed after success" test -f "${_f}.bak"
 _f="$(make_json exit0)"
 assert_exitn "exits 0 on success" 0 $function_name "$_f" "username" "carol"
 
+# --- value with sed special characters
+_f="$(make_json amp)"
+$function_name "$_f" "host" "a & b"
+assert_eq "value with &" "a & b" "$($helper_function "$_f" "host")"
+
+# --- missing file returns 1
+assert_exitn "missing file returns 1" 1 $function_name "$_tmpdir/nope.json" "host" "x"
+
+# --- missing key returns 2, file unchanged
+_f="$(make_json nokey)"; cp "$_f" "$_tmpdir/nokey.orig"
+assert_exitn "missing key returns 2" 2 $function_name "$_f" "nonexistent" "x"
+assert_eq    "missing key: file unchanged" "$(cat "$_tmpdir/nokey.orig")" "$(cat "$_f")"
+
+# --- key found several times returns 3, file unchanged
+_f="$_tmpdir/dup.json"; printf '{"a": "x", "nested": {"a": "y"}}\n' > "$_f"; cp "$_f" "$_tmpdir/dup.orig"
+assert_exitn "duplicate key returns 3" 3 $function_name "$_f" "a" "z"
+assert_eq    "duplicate key: file unchanged" "$(cat "$_tmpdir/dup.orig")" "$(cat "$_f")"
+
+# --- value needing JSON escaping returns 4, file unchanged
+_f="$(make_json quote)"; cp "$_f" "$_tmpdir/quote.orig"
+assert_exitn "double quote in value returns 4" 4 $function_name "$_f" "host" 'he said "hi"'
+assert_exitn "backslash in value returns 4"    4 $function_name "$_f" "host" 'a\b'
+assert_exitn "newline in value returns 4"      4 $function_name "$_f" "host" "a
+b"
+assert_eq    "invalid value: file unchanged" "$(cat "$_tmpdir/quote.orig")" "$(cat "$_f")"
+
+# --- regex characters in the key are literal
+_f="$_tmpdir/regex.json"; printf '{"axb": "old", "a.b": "old"}\n' > "$_f"
+$function_name "$_f" "a.b" "new"
+assert_eq "dot in key: right key updated" "new" "$($helper_function "$_f" "a.b")"
+assert_eq "dot in key: other key intact"  "old" "$($helper_function "$_f" "axb")"
+
 assert_summary

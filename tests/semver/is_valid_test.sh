@@ -53,4 +53,9 @@ assert_false "version is not executed" test -e "$_marker"
 assert_empty "default message: nothing on stdout" "$($function_name "bad" 2>/dev/null)"
 assert_eq    "default message on stderr" "❌ version 'bad' is not a semver format (ex: 1.2.3)" "$($function_name "bad" 2>&1 >/dev/null)"
 
+# --- leading zeros are not semver
+assert_exit1 "leading zero in major"          $function_name "01.2.3"
+assert_exit1 "leading zero in minor"          $function_name "1.02.3"
+assert_exit1 "leading zero in patch"          $function_name "1.2.03"
+
 assert_summary
