@@ -26,6 +26,9 @@ release: build
 tests: gen_lib gen_config
 	./tests/run_on_distros.sh
 
+test-local: gen_lib gen_config
+	sh tests/run_tests.sh
+
 gen_config:
 	@echo 'get_lib_root_folder() {' > tests/config.sh
 	@echo 'echo "dist/'$(shell git describe --tags --abbrev=0)'"' >> tests/config.sh
@@ -37,6 +40,6 @@ gen_config:
 	@echo '' >> tests/config.sh
 
 
-.PHONY: all build release tests docs
+.PHONY: all build release tests test-local docs
 
 
