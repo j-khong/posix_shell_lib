@@ -1,0 +1,23 @@
+name: Tests
+
+# Lint and test every PR: shellcheck in POSIX sh mode, then the test suite
+# on several distributions (each ships a different /bin/sh: ash, dash, bash).
+on:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck (POSIX sh)
+        run: make lint
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the build names dist/ after the latest tag
+      - name: Run the tests on all distributions
+        run: make tests

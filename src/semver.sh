@@ -76,6 +76,7 @@ calculate_next_version() {
     __current_version=$1
     __new_version_type=$2
 
+    # shellcheck disable=SC2046 # splitting on the dots is intended
     set -- $(echo "$__current_version" | sed 's/\./ /g')
 
     if [ "$#" -ne 3 ]; then

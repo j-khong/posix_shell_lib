@@ -29,6 +29,9 @@ tests: gen_lib gen_config
 test-local: gen_lib gen_config
 	sh tests/run_tests.sh
 
+lint:
+	shellcheck -s sh -S warning $$(find src -name '*.sh') release/install.sh tests/*.sh
+
 gen_config:
 	@echo 'get_lib_root_folder() {' > tests/config.sh
 	@echo 'echo "dist/'$(shell git describe --tags --abbrev=0)'"' >> tests/config.sh
@@ -40,6 +43,6 @@ gen_config:
 	@echo '' >> tests/config.sh
 
 
-.PHONY: all build release tests test-local docs
+.PHONY: all build release tests test-local lint docs
 
 

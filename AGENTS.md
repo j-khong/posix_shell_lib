@@ -15,6 +15,7 @@ It is the reference for shell scripting: agents writing scripts elsewhere should
 
 - `make tests`: build, generate `tests/config.sh`, run the tests on alpine/debian/ubuntu (Docker).
 - `make test-local`: rebuild `dist/` and run the tests locally (fast, no Docker). Tests run against `dist/` (prefixed function names), so never call `sh tests/run_tests.sh` without rebuilding first.
+- `make lint`: `shellcheck -s sh` on the lib sources, the installer and the test runners (run in CI with the tests on every PR).
 - `make docs`: regenerate `.claude/skills/posix-shell-lib/FUNCTIONS.md`. Run it after adding/changing a function or its header, and commit the result.
 - `make build`: package the lib (needs a git tag).
 
