@@ -55,7 +55,7 @@ echo "📦 installing package"
 tar -xzf ${lib_name}.tar.gz -C "$root_install_folder"
 rm ${lib_name}.tar.gz
 
-if [ "$version" == "$last_version" ]; then
+if [ "$version" = "$last_version" ]; then
     symlink_name="$root_install_folder/latest"
     if [ -L "$symlink_name" ]; then rm "$symlink_name"; fi
     ln -s "$installed_version_folder" "$symlink_name"
@@ -74,7 +74,7 @@ echo ""
 
 echo "you can import a specific lib file in your scripts with :"
 echo ". $root_install_folder/$version/{the_file_path}"
-if [ "$version" == "$last_version" ]; then
+if [ "$version" = "$last_version" ]; then
     echo "or"
     echo ". $root_install_folder/latest/{the_file_path}"
 fi

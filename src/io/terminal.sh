@@ -5,9 +5,9 @@
 #   $1 - ANSI color escape sequence
 #   $2 - Text to print
 print_in_color() {
-    local __STOP_COLOR="\\e[m"
-    local __COLOR="$1"
-    local __TEXT="$2"
+    __STOP_COLOR="\\033[m"
+    __COLOR="$1"
+    __TEXT="$2"
     printf "%b%s%b\n" "$__COLOR" "$__TEXT" "$__STOP_COLOR"
 }
 
@@ -60,8 +60,8 @@ ask_confirmation() {
         echo "***************************************************************"
     fi
 
-    read __response
-    if [[ "$__confirm_string" != "$__response" ]]; then
+    read -r __response
+    if [ "$__confirm_string" != "$__response" ]; then
         echo exiting...
         exit 1
     fi
