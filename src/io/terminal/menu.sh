@@ -30,7 +30,10 @@
 #   $3 - (optional) Name of the callback called on exit
 #
 # Returns:
-#   1 (error on stderr) if the callback is missing or a temp file cannot be created
+#   1 (error on stderr) if the callback is missing, otherwise the code of the callback called
+#
+# Notes:
+#   - Does not touch the caller's traps, and only sets variables prefixed with __.
 #
 display() {
     __list_to_display="$1"
@@ -43,55 +46,24 @@ display() {
         return 1
     fi
     
-    # Create temporary files for parsing
-    temp_items=$(mktemp) && temp_display=$(mktemp) && raw_input=$(mktemp) \
-        || { echo "Error: failed to create temp file" >&2; return 1; }
-
-    # Ensure temp files are removed on exit or interruption
-    trap 'rm -f "$temp_items" "$temp_display" "$raw_input"' EXIT INT TERM HUP
-
     # Add exit option first
-    do_nothing="exit=🚪 Exit"
+    __exit_item="exit=🚪 Exit"
     
-    # Process input line by line to preserve spaces
-    # Write to temp file first to avoid subshell issues
-    printf "%s\n%s\n" "$__list_to_display" "$do_nothing" > "$raw_input"
-    
-    # Now process line by line
-    while IFS= read -r line; do
-        if [ -n "$line" ]; then
-            echo "$line" >> "$temp_items"
-            # Extract display value
-            if echo "$line" | grep -q '='; then
-                # Use sed to extract everything after the first =
-                value=$(echo "$line" | sed 's/^[^=]*=//')
-                echo "$value" >> "$temp_display"
-            else
-                echo "$line" >> "$temp_display"
-            fi
-        fi
-    done < "$raw_input"
+    # One item per line, empty lines removed
+    __items=$(printf '%s\n%s\n' "$__list_to_display" "$__exit_item" | grep -v '^$')
+    # Displayed values: everything after the first = (plain strings unchanged)
+    __labels=$(printf '%s\n' "$__items" | sed 's/^[^=]*=//')
 
-    # Use the file-based selection
-    __select_option_from_file "$temp_display"
-    choice=$?
+    __select_option "$__labels"
+    __choice=$?
     
     # Get the selected item
-    selected_item=$(sed -n "$((choice + 1))p" "$temp_items")
+    __selected_item=$(printf '%s\n' "$__items" | sed -n "$((__choice + 1))p")
     
-    # Extract key from selected item
-    if echo "$selected_item" | grep -q '='; then
-        # Use sed to extract everything before the first =
-        selected_key=$(echo "$selected_item" | sed 's/=.*//')
-    else
-        selected_key="$selected_item"
-    fi
+    # Extract key from selected item (everything before the first =)
+    __selected_key=${__selected_item%%=*}
 
-    # Clean up temp files now (trap remains as safety net)
-    rm -f "$temp_items" "$temp_display" "$raw_input"
-    trap - EXIT INT TERM HUP
-    
-    if [ "$selected_item" = "$do_nothing" ]; then
+    if [ "$__selected_item" = "$__exit_item" ]; then
         if command -v "$__on_exit_callback" >/dev/null 2>&1; then
             "$__on_exit_callback"
             return
@@ -99,22 +71,20 @@ display() {
         return
     fi
 
-    "$__callback" "$selected_key"
+    "$__callback" "$__selected_key"
 }
 
 # Menu selection function
 # Renders a text based list of options that can be selected by the
 # user using up, down and enter keys and returns the chosen option.
 #
-#   Arguments   : list of options, maximum of 256
-#                 "opt1" "opt2" ...
-#   Return value: selected index (0 for opt1, 1 for opt2 ...)
+#   Arguments   : newline separated options, maximum of 256
+#   Return value: selected index (0 for the first option, 1 for the second ...)
 
-__select_option_from_file() {
-    # Select option from file (preserves spaces in values)
-    __options_file="$1"
+__select_option() {
+    __options="$1"
     __selected=0
-    __total=$(wc -l < "$__options_file")
+    __total=$(printf '%s\n' "$__options" | wc -l | tr -d ' ')
     
     # Save terminal settings
     __old_stty=$(stty -g 2>/dev/null) || __old_stty=""
@@ -126,17 +96,19 @@ __select_option_from_file() {
         echo ""
         
         __idx=0
-        while IFS= read -r opt; do
+        printf '%s\n' "$__options" | while IFS= read -r __opt; do
             if [ $__idx -eq $__selected ]; then
-                printf "  > %s < \n" "$opt"
+                printf "  > %s < \n" "$__opt"
             else
-                printf "    %s\n" "$opt"
+                printf "    %s\n" "$__opt"
             fi
             __idx=$((__idx + 1))
-        done < "$__options_file"
+        done
     }
     
     # Function to read a single character
+    # (raw mode only while reading: the terminal is restored after each key,
+    # so no trap is needed)
     __read_key() {
         if [ -n "$__old_stty" ]; then
             stty raw -echo 2>/dev/null
@@ -147,9 +119,6 @@ __select_option_from_file() {
         fi
         echo "$__key"
     }
-    
-    # Trap to restore terminal on exit
-    trap 'if [ -n "$__old_stty" ]; then stty "$__old_stty" 2>/dev/null; fi; echo; exit' INT TERM
     
     # Main loop
     while true; do
@@ -180,10 +149,10 @@ __select_option_from_file() {
             # ESC sequence (arrow keys)
             "$(printf '\033')")
                 # Read next two characters for arrow sequence
-                seq1=$(__read_key)
-                seq2=$(__read_key)
-                if [ "$seq1" = "[" ]; then
-                    case "$seq2" in
+                __seq1=$(__read_key)
+                __seq2=$(__read_key)
+                if [ "$__seq1" = "[" ]; then
+                    case "$__seq2" in
                         'A') # Up arrow
                             __selected=$((__selected - 1))
                             if [ $__selected -lt 0 ]; then
@@ -202,16 +171,8 @@ __select_option_from_file() {
         esac
     done
     
-    # Restore terminal settings
-    if [ -n "$__old_stty" ]; then
-        stty "$__old_stty" 2>/dev/null
-    fi
-    
-    # Clear screen and show final selection
+    # Clear screen
     clear
-    __selected_value=$(sed -n "$((__selected + 1))p" "$__options_file")
-    # echo "Selected: $__selected_value"
     
     return $__selected
 }
-
