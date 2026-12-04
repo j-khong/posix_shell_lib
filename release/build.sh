@@ -74,46 +74,49 @@ process_file() {
     # Process the file and prefix the functions
     output_file="$output_path/$filename"
 
-    original_funcs=()
-    prefixed_funcs=()
-
-    # First pass: Identify functions and build arrays of original and prefixed names
-    while IFS= read -r line; do
-        if [[ "$line" =~ ^[a-zA-Z_][a-zA-Z0-9_]*\(\)\ *\{ ]]; then
-            func_name=$(echo "$line" | awk '{print $1}' | sed 's/()//')
-            original_funcs+=("$func_name")
-            full_func_name="${namespace}${namespace_delim}${func_name}"
-            prefixed_funcs+=("${full_func_name}")
-            line="${full_func_name}() {"
-        fi
-        echo "$line" >> "$output_file.tmp"
-    done < "$filepath"
-
+    # Prefix the functions defined at the top level of the file (name() { at
+    # column 0), as whole identifiers only:
+    #   - code: every occurrence, except $name, ${name} and name= (variables)
+    #   - comments: only in call position (start of the comment text, after
+    #     "$(" or after ":"), so the examples show the installed names while
+    #     the descriptive text is left untouched
     echo "#!/bin/sh" > "$output_file"
-    # Second pass: Replace function calls with prefixed names
-    while IFS= read -r line; do
-        for ((i=0; i<${#original_funcs[@]}; i++)); do
-            orig="${original_funcs[$i]}"
-            pref="${prefixed_funcs[$i]}"
-            # Replace only if the original function name is not part of the new one
-            if [[ "$line" != *"$pref"* ]]; then
-                line="${line//"$orig"/$pref}"
-            fi
-        done
-        echo "$line" >> "$output_file"
-    done < "$output_file.tmp"
-
-    # Clean up the temporary file
-    rm "$output_file.tmp"
+    awk -v prefix="${namespace}${namespace_delim}" '
+        NR == FNR {
+            if ($0 ~ /^[a-zA-Z_][a-zA-Z0-9_]*\(\) *\{/) {
+                name = $0; sub(/\(.*/, "", name)
+                pref[name] = prefix name
+            }
+            next
+        }
+        function can_rename(before, after, comment,    last) {
+            last = substr(before, length(before), 1)
+            if (last ~ /[A-Za-z0-9_$]/ || before ~ /\$\{$/ || after ~ /^=/) return 0
+            if (!comment) return 1
+            sub(/[ \t]+$/, "", before)
+            return before ~ /^[ \t]*#+$/ || before ~ /\$\($/ || before ~ /:$/
+        }
+        {
+            line = $0; out = ""
+            comment = (line ~ /^[ \t]*#/)
+            while (match(line, /[A-Za-z_][A-Za-z0-9_]*/)) {
+                head = substr(line, 1, RSTART - 1)
+                word = substr(line, RSTART, RLENGTH)
+                line = substr(line, RSTART + RLENGTH)
+                if ((word in pref) && can_rename(out head, line, comment)) word = pref[word]
+                out = out head word
+            }
+            print out line
+        }
+    ' "$filepath" "$filepath" >> "$output_file"
 }
 
 
 source_dir="src"
 
-work_dir="/tmp/workdir-$(date +%s)"
 echo "⚙️ creating workdir..." && \
-if [ -d "$work_dir" ]; then rm -fr "$work_dir"; fi
-mkdir "$work_dir" && \
+work_dir=$(mktemp -d) && \
+trap 'rm -fr "$work_dir"' EXIT && \
 cp -fr "$source_dir" "$work_dir/$lib_name" && \
 cd "$work_dir" && \
 echo "✅ done" && \
@@ -134,6 +137,10 @@ find ./src -name "*.sh" -exec bash -c 'echo ". \$__install_path/.posix_shell_lib
 echo "✅ done" && \
 
 
+echo "⚙️ checking syntax..." && \
+for f in $(find "$output_dir/$lib_name" -name "*.sh"); do sh -n "$f" || exit 1; done && \
+echo "✅ done" && \
+
 echo "⚙️ cleaning..." && \
 rm -fr "$work_dir" && \
-echo "✅ done" || echo '❌ error'
+echo "✅ done" || { echo '❌ error'; exit 1; }

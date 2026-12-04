@@ -44,7 +44,7 @@ It is the reference for shell scripting: agents writing scripts elsewhere should
 - Functions starting with `__` are private and excluded from the index.
 - Error reporting: optional last argument = NAME of a logger function, with a default message otherwise. Error messages go to stderr.
 - Exit vs return: "assert" functions (`check_mandatory_*`, `ask_confirmation`) stop the script with `exit 1` on purpose, so a mandatory check cannot be ignored; their header says so in `Returns:`. Every other function returns a non-zero code and never calls `exit`.
-- Build caveat: `build.sh` rewrites function names by text substitution, so a function name must not be a substring of another identifier used in the sources (comments included).
+- Build: `build.sh` prefixes the functions defined at column 0 (`name() {`) as whole identifiers: every call in the code (but not `$name`, `${name}` or `name=`), and in comments only in call position (start of the comment text, after `$(` or after `:`). So a function name must not be used as a plain word in a string, and functions defined inside another function are not prefixed. The build fails if a generated file has a syntax error (`sh -n`).
 - Every new function needs a test in `tests/`.
 
 ## Release
